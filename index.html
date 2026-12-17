@@ -3,7 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bank CSV checker</title>
+<title>Bank CSV checker: fix wrong amounts before importing into budgeting apps</title>
+<meta name="description" content="Free browser tool that checks a bank statement CSV before you import it into a budgeting app like Actual Budget. Finds scientific notation, long decimals and mixed separators that cause wrong amounts or crashes, and gives you a cleaned CSV.">
+<meta name="keywords" content="bank CSV checker, bank statement CSV import, CSV import wrong amounts, Actual Budget CSV import error, safeNumber can&#x27;t safely perform arithmetic, scientific notation bank CSV, clean bank CSV, budgeting app CSV import">
+<meta name="author" content="Benjamin Tan">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://benjibeeptan.github.io/bank-csv-checker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bank CSV checker">
+<meta property="og:title" content="Bank CSV checker: fix wrong amounts before importing into budgeting apps">
+<meta property="og:description" content="Free browser tool that checks a bank statement CSV before you import it into a budgeting app like Actual Budget. Finds scientific notation, long decimals and mixed separators that cause wrong amounts or crashes, and gives you a cleaned CSV.">
+<meta property="og:url" content="https://benjibeeptan.github.io/bank-csv-checker/">
+<meta property="og:image" content="https://benjibeeptan.github.io/bank-csv-checker/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bank CSV checker: check your bank CSV before you import it.">
+<meta property="og:locale" content="en_AU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bank CSV checker: fix wrong amounts before importing into budgeting apps">
+<meta name="twitter:description" content="Free browser tool that checks a bank statement CSV before you import it into a budgeting app like Actual Budget. Finds scientific notation, long decimals and mixed separators that cause wrong amounts or crashes, and gives you a cleaned CSV.">
+<meta name="twitter:image" content="https://benjibeeptan.github.io/bank-csv-checker/og.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "@id": "https://benjibeeptan.github.io/bank-csv-checker/#app",
+   "name": "Bank CSV checker",
+   "alternateName": [
+    "Bank statement CSV checker",
+    "CSV import fixer"
+   ],
+   "url": "https://benjibeeptan.github.io/bank-csv-checker/",
+   "description": "Free browser tool that checks a bank statement CSV before you import it into a budgeting app like Actual Budget. Finds scientific notation, long decimals and mixed separators that cause wrong amounts or crashes, and gives you a cleaned CSV.",
+   "applicationCategory": "FinanceApplication",
+   "operatingSystem": "Any (runs in a web browser)",
+   "browserRequirements": "Requires JavaScript",
+   "inLanguage": "en",
+   "isAccessibleForFree": true,
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "AUD"
+   },
+   "featureList": [
+    "Reads every amount exactly without floating-point errors",
+    "Flags scientific notation, long decimals and ambiguous separators",
+    "Compares its reading with Actual Budget's parser row by row",
+    "Copy a cleaned CSV with amounts rounded to cents",
+    "Runs entirely in the browser; no upload"
+   ],
+   "image": "https://benjibeeptan.github.io/bank-csv-checker/og.png",
+   "datePublished": "2026-12-17",
+   "dateModified": "2026-12-17",
+   "author": {
+    "@id": "https://benjibeeptan.github.io/#ben"
+   },
+   "keywords": "bank CSV checker, bank statement CSV import, CSV import wrong amounts, Actual Budget CSV import error, safeNumber can't safely perform arithmetic, scientific notation bank CSV, clean bank CSV, budgeting app CSV import"
+  },
+  {
+   "@type": "Person",
+   "@id": "https://benjibeeptan.github.io/#ben",
+   "name": "Benjamin Tan",
+   "url": "https://benjibeeptan.github.io/",
+   "sameAs": [
+    "https://github.com/benjibeeptan"
+   ],
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Sydney",
+    "addressCountry": "AU"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://benjibeeptan.github.io/bank-csv-checker/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Why does my bank CSV import show huge or wrong amounts?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Some banks export amounts with many decimal places (like -18.818689242668) or in scientific notation (like -1.26E-06). Some budgeting apps' parsers drop the decimal point in those cases, so -18.82 can turn into -18,818,689,242,668. This checker shows which rows would be misread."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Why does Actual Budget crash when importing a CSV?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A reported crash (Actual Budget issue #9415) happens when a CSV has amounts with long decimals. The misread amounts get so large that the app's safe-number check fails. Cleaning the file with this checker first avoids it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does scientific notation like 1.26E-06 mean in a bank statement?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It's a way of writing very small or large numbers: 1.26E-06 means 0.00000126. Spreadsheets and some bank exports write numbers this way, and many importers can't read it. The checker converts it to a normal amount rounded to cents."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I fix a bank CSV before importing it?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Paste or drop the CSV file into the checker. It reads every amount exactly, flags problem rows, and gives you a cleaned CSV with amounts rounded to cents that you can copy and import into any budgeting app."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does this work with apps other than Actual Budget?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The cleaned CSV is plain comma-separated text with two-decimal amounts, which works with most budgeting and spreadsheet apps, such as YNAB, Excel and Google Sheets."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is it safe to put my bank statement in this tool?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. The file is read in your browser only. Nothing is uploaded or stored, and there's no account or tracking."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +186,10 @@ tr.bad td.mark{background:var(--hl)}
 code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap}
 footer{color:var(--soft);font-size:13px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--soft);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+section.faq h3{font:700 18px/1.35 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;display:inline}
+.faq-q{border-top:1px solid var(--rule);padding:8px 0}
+.faq-q summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.faq-q p{margin:6px 0 10px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -107,6 +239,12 @@ footer{color:var(--soft);font-size:13px}
 <p style="margin-top:18px">Fixes for the app itself are under review (<a href="https://github.com/actualbudget/actual/pull/9422">PR #9422</a>). In the meantime this checker works for files going into any budgeting app.</p>
 </div>
 </section>
+
+<section class="band faq" aria-labelledby="faq-h"><div class="wrap">
+<h2 id="faq-h">Questions about bank CSV imports</h2>
+<details class="faq-q"><summary><h3>Why does my bank CSV import show huge or wrong amounts?</h3></summary><p>Some banks export amounts with many decimal places (like -18.818689242668) or in scientific notation (like -1.26E-06). Some budgeting apps' parsers drop the decimal point in those cases, so -18.82 can turn into -18,818,689,242,668. This checker shows which rows would be misread.</p></details><details class="faq-q"><summary><h3>Why does Actual Budget crash when importing a CSV?</h3></summary><p>A reported crash (<a href="https://github.com/actualbudget/actual/issues/9415">Actual Budget issue #9415</a>) happens when a CSV has amounts with long decimals. The misread amounts get so large that the app's safe-number check fails. Cleaning the file with this checker first avoids it.</p></details><details class="faq-q"><summary><h3>What does scientific notation like 1.26E-06 mean in a bank statement?</h3></summary><p>It's a way of writing very small or large numbers: 1.26E-06 means 0.00000126. Spreadsheets and some bank exports write numbers this way, and many importers can't read it. The checker converts it to a normal amount rounded to cents.</p></details><details class="faq-q"><summary><h3>How do I fix a bank CSV before importing it?</h3></summary><p>Paste or drop the CSV file into the checker. It reads every amount exactly, flags problem rows, and gives you a cleaned CSV with amounts rounded to cents that you can copy and import into any budgeting app.</p></details><details class="faq-q"><summary><h3>Does this work with apps other than Actual Budget?</h3></summary><p>Yes. The cleaned CSV is plain comma-separated text with two-decimal amounts, which works with most budgeting and spreadsheet apps, such as YNAB, Excel and Google Sheets.</p></details><details class="faq-q"><summary><h3>Is it safe to put my bank statement in this tool?</h3></summary><p>Yes. The file is read in your browser only. Nothing is uploaded or stored, and there's no account or tracking.</p></details>
+<p style="margin-top:14px;color:var(--soft);font-size:14px">Last updated 17 December 2026. More projects by Benjamin Tan: <a href="https://benjibeeptan.github.io/">benjibeeptan.github.io</a>.</p>
+</div></section>
 
 <footer class="band"><div class="wrap">Built by Benjamin Tan with an AI coding assistant, December 2026. Not affiliated with Actual Budget.</div></footer>
 
