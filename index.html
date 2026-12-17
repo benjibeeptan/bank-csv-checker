@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank CSV checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f7f9,#0f1830);--sheet:light-dark(#fff,#16213f);--ink:light-dark(#1b2a4a,#e9edf6);--soft:light-dark(#56617a,#a9b3c9);--rule:light-dark(#cfd5e2,#2b3a62);--blue:light-dark(#2643a8,#8fa8ff);--red:light-dark(#c8102e,#ff7a8a);--hl:light-dark(rgba(255,234,0,.55),rgba(255,234,0,.22))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(38px,6vw,60px)/1 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.03em;margin:0 0 14px;text-wrap:balance}
+h2{font:700 clamp(24px,3vw,32px)/1.1 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.02em;margin:0 0 14px}
+p{max-width:68ch;margin:0 0 12px}
+.lede{color:var(--soft);font-size:17px}
+a{color:var(--blue)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+textarea,select{width:100%;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:4px;padding:12px}
+textarea{min-height:250px;resize:vertical;font:15px/1.6 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;font-size:16px}
+select{font:16px "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;min-height:44px}
+textarea:focus,select:focus,button:focus-visible,.drop label:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.drop{border:1.5px dashed var(--rule);padding:16px;text-align:center;color:var(--soft);margin-bottom:10px}
+.drop.on{border-color:var(--blue);color:var(--ink)}
+.drop label{display:inline;color:var(--blue);cursor:pointer;margin:0;text-decoration:underline}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>div{flex:1 1 150px}
+button{font:600 15px "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;min-height:44px;padding:0 20px;border-radius:4px;border:1.5px solid var(--blue);background:var(--blue);color:var(--sheet);cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+.note{font-size:13px;color:var(--soft);margin-top:6px}
+.sheet{background:var(--sheet);border-top:6px solid var(--ink);padding:clamp(16px,2.4vw,28px);box-shadow:0 1px 0 var(--rule)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0 0 14px;color:var(--soft);font-size:14px}
+.sum b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.sum .hot b{color:var(--red)}
+.verdict{font-size:17px;margin:0 0 18px;max-width:none}
+.verdict b{background:var(--hl);padding:0 3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:650;font-size:13px;color:var(--soft);border-bottom:1.5px solid var(--ink)}
+td.num,td.raw{white-space:nowrap}
+td.raw{font:13.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--soft)}
+tr.bad td.mark{background:var(--hl)}
+.wrong{color:var(--red);text-decoration:line-through;text-decoration-thickness:1.5px}
+.drop0{color:var(--red)}
+.n{display:block;white-space:normal;font:13px/1.45 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--soft);max-width:26ch;margin-top:2px}
+.n .k{color:var(--red);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps h3{margin:0 0 6px;font:700 20px/1.2 "Libre Franklin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+.alt{background:var(--sheet);border-top:1px solid var(--rule)}
+code{font:.9em ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:nowrap}
+footer{color:var(--soft);font-size:13px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--soft);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>Bank CSV checker</h1>
+<p class="lede">Check a bank or broker statement before you import it into a budgeting app. Every amount is read exactly, as text, so long decimals and scientific notation can't turn into wrong balances.</p>
+
+<div class="grid">
+<div>
+<div class="drop" id="drop">Drop a .csv file here, or <label for="file" tabindex="0">choose one</label><input type="file" id="file" accept=".csv,.txt,text/csv" hidden></div>
+<label for="csv">CSV text</label>
+<textarea id="csv" spellcheck="false" wrap="off"></textarea>
+<p class="note">The sample uses the amounts from the public bug report linked below. Your file never leaves this page.</p>
+<div class="row">
+<div><label for="col">Amount column</label><select id="col"></select></div>
+<div><label for="debit">Debit column (optional)</label><select id="debit"></select></div>
+<div><label for="dec">Decimal mark</label><select id="dec"><option value="auto">Detect</option><option value=".">Point (1,234.56)</option><option value=",">Comma (1.234,56)</option></select></div>
+</div>
+<div class="row" style="margin-top:14px">
+<button id="copy">Copy cleaned CSV</button>
+<button class="ghost" id="sample">Load sample</button>
+</div>
+<p class="note" id="copied" aria-live="polite"></p>
+</div>
+
+<div class="sheet">
+<div class="sum" id="figs"></div>
+<p class="verdict" id="verdict"></p>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Row</th><th>In the file</th><th>Read exactly</th><th>Actual Budget reads</th></tr></thead><tbody></tbody></table></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="case">
+<div class="wrap">
+<h2>Why I built this</h2>
+<p>Actual Budget is a popular open-source budgeting app. In November 2026 a user reported on its public issue tracker that importing a bank CSV crashed the app with <code>safeNumber: can't safely perform arithmetic</code> (<a href="https://github.com/actualbudget/actual/issues/9415">issue #9415</a>). Maintainers labelled it a good first issue.</p>
+<p>The crash was only the symptom. The app's <code>looselyParseAmount</code> function treats a dot or comma as a decimal point only when 1–2 or 4–9 digits follow it. The bank's file had up to 16 decimals and values like <code>-1.26313799999993E-06</code>, so the decimal point was dropped and <code>-18.818689242668</code> became <code>-18,818,689,242,668</code>. Three of those rows added up to a balance too large to show, and another was saved as $0.</p>
+<div class="steps">
+<div><h3>Reproduce</h3><p>The right-hand column above runs a copy of the app's current parser (master branch, December 2026) on the same amounts, so the bug is visible row by row.</p></div>
+<div><h3>Fix the reading</h3><p>This checker never turns an amount into a decimal number. It splits the text into sign, whole digits and fraction digits, shifts the point for E notation, then rounds to cents with whole-number maths.</p></div>
+<div><h3>Flag what it can&#39;t read</h3><p>Anything it can't read is an error, never $0. Rows that lose precision, use ambiguous separators or would break the app are flagged, and the cleaned CSV imports safely into any budgeting app.</p></div>
+</div>
+<p style="margin-top:18px">Fixes for the app itself are under review (<a href="https://github.com/actualbudget/actual/pull/9422">PR #9422</a>). In the meantime this checker works for files going into any budgeting app.</p>
+</div>
+</section>
+
+<footer class="band"><div class="wrap">Built by Benjamin Tan with an AI coding assistant, December 2026. Not affiliated with Actual Budget.</div></footer>
+
+<script>
+{
+const SAMPLE = `Date,Description,Amount
+02/11/2026,Broker fee adj,-18.818689242668
+02/11/2026,FX conversion,-3.625916129836
+03/11/2026,Interest rounding,-0.096469531158
+03/11/2026,Share purchase,-12039.958653084400
+04/11/2026,Fractional adj,-1.26313799999993E-06
+05/11/2026,Groceries,-45.20
+06/11/2026,Pay,"1,250.00"
+07/11/2026,Refund,(12.50)
+08/11/2026,Transfer,
+09/11/2026,Coffee,-4.5`;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AMAX = 2 ** 51 - 1; // Actual Budget's MAX_SAFE_NUMBER, in cents
+
+// CSV parsing with quotes
+function parseCSV(t) {
+  const first = t.split(/\r?\n/)[0] || '';
+  const d = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+// Copy of Actual Budget's looselyParseAmount (packages/loot-core/src/shared/util.ts, master, Dec 2026)
+function actualParse(amount) {
+  const safe = v => (isNaN(v) || v * 100 > AMAX || v * 100 < -AMAX) ? null : v;
+  const nums = v => v.replace(/[^0-9-]/g, '');
+  amount = amount.trim();
+  if (amount.startsWith('(') && amount.endsWith(')')) amount = amount.replace(/\u2212/g, '').replace('(', '-').replace(')', '');
+  else amount = amount.replace(/\u2212/g, '-');
+  const m = amount.match(/[.,](\d{4,9}|\d{1,2})[^\d.,]*$/);
+  if (!m) return safe(parseFloat(nums(amount)));
+  return safe(parseFloat(nums(amount.slice(0, m.index)) + '.' + nums(amount.slice(m.index + 1))));
+}
+
+// Exact reader: returns {cents: BigInt|null, flags: [], err}
+function exactParse(raw, dec) {
+  const flags = [];
+  let s = raw.trim().replace(/\u2212/g, '-').replace(/[\s\u00a0']/g, '');
+  if (!s) return { cents: null, err: 'Empty amount', flags };
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); flags.push('Brackets mean negative'); }
+  const crdr = s.match(/(CR|DR)$/i);
+  if (crdr) { s = s.slice(0, -2); if (crdr[1].toUpperCase() === 'DR') neg = !neg; flags.push(crdr[1].toUpperCase() + ' suffix'); }
+  s = s.replace(/^(AUD|USD|NZD|EUR|GBP|A\$|US\$|[$€£¥])/i, '').replace(/(AUD|USD|NZD|EUR|GBP|[$€£¥])$/i, '');
+  if (/^[+-]/.test(s)) { if (s[0] === '-') neg = !neg; s = s.slice(1); }
+  s = s.replace(/^(AUD|USD|NZD|EUR|GBP|A\$|US\$|[$€£¥])/i, '');
+  if (/-$/.test(s)) { neg = !neg; s = s.slice(0, -1); flags.push('Trailing minus'); }
+
+  let whole, frac = '', exp = 0;
+  const sci = s.match(/^(\d+)(?:[.,](\d+))?[eE]([+-]?\d+)$/);
+  if (sci) { whole = sci[1]; frac = sci[2] || ''; exp = parseInt(sci[3], 10); flags.push('Scientific notation'); }
+  else {
+    if (!/^[\d.,]+$/.test(s) || !/\d/.test(s)) return { cents: null, err: 'Not a number', flags };
+    const dots = (s.match(/\./g) || []).length, commas = (s.match(/,/g) || []).length;
+    let mark = null;
+    if (dots && commas) mark = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+    else if (dots + commas === 1) {
+      const sep = dots ? '.' : ',', after = s.length - s.indexOf(sep) - 1;
+      if (after === 3 && dec === 'auto') { if (sep === '.') { mark = '.'; flags.push('Ambiguous: 3 digits after "."'); } else mark = null; }
+      else if (dec === 'auto' || dec === sep) mark = sep;
+      else mark = null;
+    } else if (dots + commas > 1) {
+      const sep = dots ? '.' : ',';
+      mark = (dec === sep) ? 'bad' : null;
+    }
+    if (mark === 'bad') return { cents: null, err: 'Several decimal marks', flags };
+    if (dec !== 'auto' && mark && mark !== dec && dots && commas) flags.push('Separators differ from setting');
+    const i = mark ? s.lastIndexOf(mark) : -1;
+    const head = i < 0 ? s : s.slice(0, i);
+    if (/[.,]/.test(head) && !/^\d{1,3}([.,]\d{2,3})*$/.test(head)) return { cents: null, err: 'Unclear separators', flags };
+    whole = head.replace(/[.,]/g, '');
+    frac = i < 0 ? '' : s.slice(i + 1);
+    if (/[.,]/.test(frac)) return { cents: null, err: 'Unclear separators', flags };
+  }
+  // shift the point by exp
+  let digits = (whole || '0') + frac, point = (whole || '0').length + exp;
+  if (point < 0) { digits = '0'.repeat(-point) + digits; point = 0; }
+  if (point > digits.length) { digits = digits + '0'.repeat(point - digits.length); }
+  const w = digits.slice(0, point) || '0', f = digits.slice(point);
+  if (f.length > 2 && /[1-9]/.test(f.slice(2))) flags.push(f.length + ' decimals, rounded to cents');
+  let c = BigInt(w) * 100n + BigInt((f + '00').slice(0, 2));
+  if (f.length > 2 && f[2] >= '5') c += 1n;
+  if (neg && c !== 0n) c = -c;
+  return { cents: c, flags };
+}
+
+const money = c => { const n = c < 0n, a = n ? -c : c, w = (a / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (n ? '-' : '') + '$' + w + '.' + (a % 100n).toString().padStart(2, '0'); };
+const moneyN = v => v === null ? null : (v < 0 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+let rows = [], header = null, out = [];
+
+function detect() {
+  rows = parseCSV($('csv').value);
+  const first = rows[0] || [];
+  const looksNum = v => exactParse(v, 'auto').cents !== null && !/^\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}$/.test(v.trim());
+  header = first.length && !first.some(looksNum) ? first : null;
+  const body = header ? rows.slice(1) : rows;
+  const n = Math.max(0, ...rows.map(r => r.length));
+  const names = Array.from({ length: n }, (_, i) => header?.[i]?.trim() || 'Column ' + (i + 1));
+  let best = 0, bestScore = -1;
+  names.forEach((nm, i) => {
+    let sc = body.filter(r => looksNum(r[i] || '')).length;
+    if (/amount|value|debit|credit|amt/i.test(nm)) sc += body.length;
+    if (sc > bestScore) { bestScore = sc; best = i; }
+  });
+  const opts = names.map((nm, i) => `<option value="${i}">${esc(nm)}</option>`).join('');
+  const keep = $('col').dataset.k === String(n) ? $('col').value : null;
+  $('col').innerHTML = opts; $('col').value = keep ?? String(best); $('col').dataset.k = String(n);
+  const keepD = $('debit').value;
+  $('debit').innerHTML = '<option value="">None</option>' + opts;
+  if (keepD && +keepD < n) $('debit').value = keepD;
+}
+
+function run() {
+  const ci = +$('col').value, di = $('debit').value === '' ? -1 : +$('debit').value;
+  const body = header ? rows.slice(1) : rows;
+  let dec = $('dec').value;
+  if (dec === 'auto') { // column-level guess: commas followed by 1-2 digits suggest comma decimals
+    const vals = body.map(r => (r[ci] || '').trim());
+    const comma = vals.filter(v => /,\d{1,2}\D*$/.test(v) && !/\.\d+/.test(v)).length;
+    const point = vals.filter(v => /\.\d{1,2}\D*$/.test(v)).length;
+    if (comma > point) dec = ',';
+  }
+  let total = 0n, totalA = 0, ok = 0, warn = 0, bad = 0, diff = 0;
+  out = [];
+  const html = body.map((r, i) => {
+    let raw = (r[ci] || '').trim();
+    let isDebit = false;
+    if (di >= 0 && !raw && (r[di] || '').trim()) { raw = (r[di] || '').trim(); isDebit = true; }
+    const e = exactParse(raw, dec);
+    if (isDebit && e.cents !== null) { e.cents = -(e.cents < 0n ? -e.cents : e.cents); e.flags.push('From debit column'); }
+    const a = raw ? actualParse(raw) : null;
+    const aShown = a === null ? null : (isDebit ? -Math.abs(a) : a);
+    if (e.cents !== null) total += e.cents;
+    if (aShown !== null) totalA += aShown;
+    const aCents = aShown === null ? null : BigInt(Math.round(aShown * 100));
+    const mismatch = e.cents === null ? aShown !== null && aShown !== 0 : (aCents === null ? e.cents !== 0n : aCents !== e.cents);
+    if (mismatch) diff++;
+    const serious = e.err || e.flags.some(f => /Scientific|decimals|Ambiguous|Several|differ/.test(f));
+    if (e.err) bad++; else if (serious) warn++; else ok++;
+    out.push({ r, cents: e.cents });
+    const K = /Scientific|decimals|Ambiguous|Several|differ/;
+    const notes = (e.err ? [`<span class="k">${esc(e.err)}</span>`] : []).concat(e.flags.map(f => K.test(f) ? `<span class="k">${esc(f)}</span>` : esc(f))).join('. ');
+    const aTxt = aShown === null ? (raw ? '<span class="drop0">Dropped, imports as $0</span>' : '—') : `<span class="${mismatch ? 'wrong' : ''}">${esc(moneyN(aShown))}</span>`;
+    return `<tr class="${e.err || mismatch || serious ? 'bad' : ''}"><td>${i + 1}</td><td class="raw">${esc(raw || '(blank)')}<span class="n">${notes}</span></td><td class="num mark">${e.cents === null ? '—' : money(e.cents)}</td><td class="num">${aTxt}</td></tr>`;
+  }).join('');
+  $('tbl').tBodies[0].innerHTML = html || '<tr><td colspan="4">Paste a CSV to start.</td></tr>';
+  const broke = Math.abs(Math.round(totalA * 100)) > AMAX;
+  $('figs').innerHTML = [
+    [body.length, 'rows checked'],
+    [warn + bad, 'to check', warn + bad > 0],
+    [money(total), 'exact total']
+  ].map(([b, s, h]) => `<span class="${h ? 'hot' : ''}"><b>${esc(b)}</b>${esc(s)}</span>`).join('');
+  const v = $('verdict');
+  if (diff) {
+    v.className = 'verdict';
+    v.innerHTML = `<b>Actual Budget would import ${diff} of these ${diff === 1 ? 'amount' : 'amounts'} wrongly.</b> ` +
+      (broke ? `Its total, ${esc(moneyN(totalA))}, is past the largest number it can show, so the account page crashes with the safeNumber error.` : `Its total would be ${esc(moneyN(totalA))} instead of ${money(total)}.`) +
+      ' Copy the cleaned CSV and import that instead.';
+  } else {
+    v.className = 'verdict';
+    v.innerHTML = body.length ? '<b>Every amount reads the same both ways.</b> This file should import cleanly.' : 'Paste or drop a statement to check it.';
+  }
+}
+
+function cleaned() {
+  const ci = +$('col').value;
+  const fmt = c => { if (c === null) return ''; const n = c < 0n, a = n ? -c : c; return (n ? '-' : '') + (a / 100n) + '.' + (a % 100n).toString().padStart(2, '0'); };
+  const q = x => /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+  const lines = [];
+  if (header) lines.push(header.map(q).join(','));
+  out.forEach(o => { const r = o.r.slice(); r[ci] = fmt(o.cents); lines.push(r.map(x => q(x ?? '')).join(',')); });
+  return lines.join('\n');
+}
+
+const refresh = () => { detect(); run(); };
+$('csv').addEventListener('input', refresh);
+['col', 'debit', 'dec'].forEach(id => $(id).addEventListener('change', run));
+$('sample').addEventListener('click', () => { $('csv').value = SAMPLE; $('col').dataset.k = ''; $('debit').value = ''; refresh(); });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(cleaned()); $('copied').textContent = 'Copied. Rows marked as errors have a blank amount, so fix those before importing.'; }
+  catch { $('copied').textContent = 'Your browser blocked copying. Select the text below instead.'; const t = $('csv'); t.value = cleaned(); t.select(); }
+});
+const load = f => f && f.text().then(t => { $('csv').value = t; $('col').dataset.k = ''; refresh(); });
+$('file').addEventListener('change', e => load(e.target.files[0]));
+const dz = $('drop');
+['dragenter', 'dragover'].forEach(x => dz.addEventListener(x, e => { e.preventDefault(); dz.classList.add('on'); }));
+['dragleave', 'drop'].forEach(x => dz.addEventListener(x, e => { e.preventDefault(); dz.classList.remove('on'); }));
+dz.addEventListener('drop', e => load(e.dataTransfer.files[0]));
+
+const start = d => { $('csv').value = d?.csv ?? SAMPLE; refresh(); if (d?.col) { $('col').value = d.col; $('debit').value = d.debit || ''; $('dec').value = d.dec || 'auto'; run(); } };
+window.claude?.hot?.snapshot?.(() => ({ csv: $('csv').value, col: $('col').value, debit: $('debit').value, dec: $('dec').value }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+window.__t = { exactParse, actualParse, money };
+}
+</script>
+</body>
+</html>
