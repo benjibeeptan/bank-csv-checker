@@ -139,7 +139,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif; overflow-x:clip}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1{font:900 clamp(40px,6.4vw,64px)/1 var(--head),"Schibsted Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;margin:0 0 14px;text-wrap:balance}
@@ -169,7 +169,7 @@ button.ghost{background:transparent;color:var(--blue)}
 .verdict{font-size:17px;margin:0 0 18px;max-width:none}
 .verdict b{background:var(--hl);padding:0 3px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:650;font-size:13px;color:var(--soft);border-bottom:1.5px solid var(--ink)}
 td.num,td.raw{white-space:nowrap}
@@ -198,7 +198,7 @@ section.faq h3{font:700 18px/1.35 "Schibsted Grotesk",-apple-system,BlinkMacSyst
 .site a:hover{text-decoration:underline wavy var(--mark) 2px;text-underline-offset:6px}
 .site :focus-visible{outline:2px solid var(--mark);outline-offset:3px}
 .hl{background:linear-gradient(100deg,transparent 0 .3em,var(--mark) .4em calc(100% - .4em),transparent calc(100% - .3em)) no-repeat 0 62%/100% 80%;margin:0 -.25em;padding:0 .25em;border-radius:.4em .2em .5em .25em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--on-mark);animation:hlsweep 1s cubic-bezier(.6,.1,.2,1) .5s both}
-@keyframes hlsweep{from{background-size:0% 80%}}
+@keyframes hlsweep{from{background-size:0% 80%;color:inherit}}
 .scrib{font:26px/1.05 var(--hand);color:var(--blue);display:inline-block;transform:rotate(-2deg);margin:0 0 14px}
 @media (prefers-reduced-motion:reduce){.hl{animation:none}}
 </style>
